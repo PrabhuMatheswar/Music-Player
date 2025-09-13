@@ -1,0 +1,131 @@
+<html>
+<head>
+  <title>Music Player</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="player">
+  <img id="cover" src="https://picsum.photos/300/200" alt="Album cover">
+  <h2 id="title">—</h2>
+  <h3 id="artist">—</h3>
+
+  <div class="controls">
+    <button id="prev">⏮️</button>
+    <button id="play">▶️</button>
+    <button id="next">⏭️</button>
+  </div>
+
+  <div class="progress" id="progress">
+    <div class="progress-filled" id="progress-filled"></div>
+  </div>
+
+  <div class="options">
+    <label><input type="checkbox" id="shuffle"> Shuffle</label>
+    <label>Repeat:
+      <select id="repeat">
+        <option value="none">None</option>
+        <option value="all">All</option>
+        <option value="one">One</option>
+      </select>
+    </label>
+    <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8">
+  </div>
+
+  <audio id="audio"></audio>
+</div>
+
+<script>
+  const tracks = [
+    {title: "Songe title", artist: "Aritist Name", 
+      src: "Track1", 
+      cover: "https://picsum.photos/seed/1/300/200"},
+    {title: "Songe title", artist: "Aritist Name", 
+      src: "Track3", 
+      cover: "https://picsum.photos/seed/2/300/200"},
+    {title: "Songe title", artist: "Aritist Name", 
+      src: "Nenne Tanaka-KannadaMaza.Com.mp3", 
+      cover: "Track3"}
+  ];
+
+  let currentIndex = 0;
+  let isPlaying = false;
+  const audio = document.getElementById("audio");
+  const playBtn = document.getElementById("play");
+  const prevBtn = document.getElementById("prev");
+  const nextBtn = document.getElementById("next");
+  const title = document.getElementById("title");
+  const artist = document.getElementById("artist");
+  const cover = document.getElementById("cover");
+  const progress = document.getElementById("progress");
+  const progressFilled = document.getElementById("progress-filled");
+  const shuffle = document.getElementById("shuffle");
+  const repeat = document.getElementById("repeat");
+  const volume = document.getElementById("volume");
+
+  function loadTrack(index, autoplay = false) {
+    const track = tracks[index];
+    audio.src = track.src;
+    title.textContent = track.title;
+    artist.textContent = track.artist;
+    cover.src = track.cover;
+    if (autoplay) play();
+  }
+
+  function play() {
+    audio.play();
+    isPlaying = true;
+    playBtn.textContent = "⏸️";
+  }
+  function pause() {
+    audio.pause();
+    isPlaying = false;
+    playBtn.textContent = "▶️";
+  }
+  function togglePlay() {
+    isPlaying ? pause() : play();
+  }
+
+  function nextTrack() {
+    if (shuffle.checked) {
+      currentIndex = Math.floor(Math.random() * tracks.length);
+    } else {
+      currentIndex = (currentIndex + 1) % tracks.length;
+    }
+    loadTrack(currentIndex, true);
+  }
+  function prevTrack() {
+    currentIndex = (currentIndex - 1 + tracks.length) % tracks.length;
+    loadTrack(currentIndex, true);
+  }
+
+  audio.addEventListener("timeupdate", () => {
+    const percent = (audio.currentTime / audio.duration) * 100;
+    progressFilled.style.width = percent + "%";
+  });
+
+  progress.addEventListener("click", (e) => {
+    const width = progress.clientWidth;
+    const clickX = e.offsetX;
+    audio.currentTime = (clickX / width) * audio.duration;
+  });
+
+  audio.addEventListener("ended", () => {
+    if (repeat.value === "one") {
+      loadTrack(currentIndex, true);
+    } else if (repeat.value === "all") {
+      nextTrack();
+    } else {
+      pause();
+    }
+  });
+
+  playBtn.addEventListener("click", togglePlay);
+  nextBtn.addEventListener("click", nextTrack);
+  prevBtn.addEventListener("click", prevTrack);
+  volume.addEventListener("input", () => {
+    audio.volume = volume.value;
+  });
+  loadTrack(currentIndex);
+</script>
+</body>
+</html>
